@@ -158,22 +158,22 @@ final class AggregateMessageSerialiazerTest extends TestCase
                 [
                     'count' => $expectedRetries,
                     'exchange' => 'dead_letter',
-                    'queue' => 'commands.dead_letter',
+                    'queue' => 'events.dead_letter',
                     'reason' => 'expired',
                     'routing-keys' => [EventMock::messageName()],
                     'time' => new \AMQPTimestamp(floatval('1647193731'))
                 ],
                 [
                     'count' => $expectedRetries,
-                    'exchange' => 'commands',
-                    'queue' => 'commands',
+                    'exchange' => 'events',
+                    'queue' => 'events',
                     'reason' => 'rejected',
                     'routing-keys' => [EventMock::messageName()],
                     'time' => new \AMQPTimestamp(floatval('1647193701'))
                 ]
             ],
-            'x-first-death-exchange' => 'commands',
-            'x-first-death-queue' => 'commands',
+            'x-first-death-exchange' => 'events',
+            'x-first-death-queue' => 'events',
             'x-first-death-reason' => 'rejected',
         ];
 
@@ -198,22 +198,22 @@ final class AggregateMessageSerialiazerTest extends TestCase
                 [
                     'count' => $expectedRetries+1,
                     'exchange' => 'dead_letter',
-                    'queue' => 'commands.dead_letter',
+                    'queue' => 'events.dead_letter',
                     'reason' => 'expired',
                     'routing-keys' => [EventMock::messageName()],
                     'time' => new \AMQPTimestamp(floatval('1647193731'))
                 ],
                 [
                     'count' => $expectedRetries+1,
-                    'exchange' => 'commands',
-                    'queue' => 'commands',
+                    'exchange' => 'events',
+                    'queue' => 'events',
                     'reason' => 'rejected',
                     'routing-keys' => [EventMock::messageName()],
                     'time' => new \AMQPTimestamp(floatval('1647193701'))
                 ]
             ],
-            'x-first-death-exchange' => 'commands',
-            'x-first-death-queue' => 'commands',
+            'x-first-death-exchange' => 'events',
+            'x-first-death-queue' => 'events',
             'x-first-death-reason' => 'rejected',
         ];
 
