@@ -226,7 +226,7 @@ final class SimpleMessageSerialiazerTest extends TestCase
         $this->assertEquals($highestRetries, $retryCount);
     }
 
-    private function buildEncodedEnvelope(Uuid $messageId, Uuid $aggregateId, array $headers = null): array
+    private function buildEncodedEnvelope(Uuid $messageId, Uuid $aggregateId, ?array $headers = null): array
     {
         $encodedEnvelope = [
             'headers' => (null !== $headers) ? $headers : [],
