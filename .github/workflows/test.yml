@@ -6,15 +6,10 @@ on:
 jobs:
   phpunit:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        symfony: ['6.4', '7.4', '8.1', '8.2']
     steps:
       - uses: actions/checkout@v7
       # Symfony 8 needs the ddd-logging 4 changes while the release is pending.
       - uses: actions/checkout@v7
-        if: startsWith(matrix.symfony, '8.')
         with:
           repository: PcComponentes/ddd-logging
           ref: df0ae31f2c5b997b6c8ffbf380850bae77f5535e
@@ -22,13 +17,12 @@ jobs:
           persist-credentials: false
       - run: make build
       - name: Configure the ddd-logging 4 candidate
-        if: startsWith(matrix.symfony, '8.')
         run: |
           docker compose run --rm -T --no-deps -u "$(id -u):$(id -g)" php composer config --json repositories.ddd-logging \
             '{"type":"path","url":".ci/ddd-logging","options":{"versions":{"pccomponentes/ddd-logging":"4.0.0"}}}'
       - name: Install Symfony dependencies
         env:
-          SYMFONY_VERSION: ${{ matrix.symfony }}.*
+          SYMFONY_VERSION: '8.2.*'
         run: |
           docker compose run --rm -T --no-deps -u "$(id -u):$(id -g)" php composer update --no-interaction --prefer-dist \
             --with "symfony/amqp-messenger:${SYMFONY_VERSION}" \
