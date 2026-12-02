@@ -28,7 +28,7 @@ final class SimpleMessagePublisherMiddleware implements MiddlewareInterface
             if (null === $commands) {
                 continue;
             }
-            // We can accept both one or an array of commands to be dispatched
+
             if (false === \is_array($commands)) {
                 $commands = [$commands];
             }

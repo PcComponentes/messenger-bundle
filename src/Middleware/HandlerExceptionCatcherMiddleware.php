@@ -15,9 +15,7 @@ final class HandlerExceptionCatcherMiddleware implements MiddlewareInterface
         try {
             return $stack->next()->handle($envelope, $stack);
         } catch (HandlerFailedException $exception) {
-            $wrappedExceptions = $exception->getWrappedExceptions();
-
-            throw \array_values($wrappedExceptions)[0];
+            throw $exception->getPrevious() ?? $exception;
         }
     }
 }

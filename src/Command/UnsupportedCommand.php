@@ -36,5 +36,6 @@ final class UnsupportedCommand extends Command
 
     protected function assertPayload(): void
     {
+        // Unsupported commands preserve their original payload.
     }
 }

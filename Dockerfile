@@ -1,7 +1,7 @@
 FROM php:8.4-cli-alpine3.23
 
 ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin
-RUN apk update \
+RUN apk add --no-cache git \
     && chmod +x /usr/local/bin/install-php-extensions \
     && /usr/local/bin/install-php-extensions amqp-stable zip-stable xdebug-stable
 

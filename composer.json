@@ -24,23 +24,35 @@
     }
   },
   "require": {
-    "ext-amqp": "*",
     "php": "^8.3",
-    "pccomponentes/ddd-logging": "^2.5 || ^3.0",
-    "pccomponentes/ddd": "^4.0",
     "beberlei/assert": "^3.3",
+    "ext-amqp": "*",
+    "pccomponentes/ddd": "^4.0",
+    "pccomponentes/ddd-logging": "^3.2 || ^4.0",
     "ramsey/uuid": "^4.5",
-    "symfony/framework-bundle": "^6.4 || ^7.0",
-    "symfony/amqp-messenger": "^6.4 || ^7.0"
+    "symfony/amqp-messenger": "^6.4 || ^7.4 || ^8.1",
+    "symfony/config": "^6.4 || ^7.4 || ^8.1",
+    "symfony/dependency-injection": "^6.4 || ^7.4 || ^8.1",
+    "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.1",
+    "symfony/http-kernel": "^6.4 || ^7.4 || ^8.1",
+    "symfony/messenger": "^6.4 || ^7.4 || ^8.1"
   },
   "require-dev": {
     "pccomponentes/coding-standard": "^3.3.5",
-    "phpunit/phpunit": "^9.5"
+    "phpro/grumphp": "^2.27.2",
+    "phpstan/phpstan": "^2.3",
+    "phpunit/phpunit": "^13.0"
   },
   "config": {
     "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "phpro/grumphp": false
     },
     "sort-packages": true
+  },
+  "scripts": {
+    "post-install-cmd": "@install-hooks",
+    "post-update-cmd": "@install-hooks",
+    "install-hooks": "if [ \"$COMPOSER_DEV_MODE\" = 1 ] && [ -e .git ]; then vendor/bin/grumphp git:init; fi"
   }
 }

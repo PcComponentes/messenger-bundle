@@ -16,8 +16,8 @@ use Symfony\Component\DependencyInjection\Definition;
 
 final class MappingRegistryCompilerPass implements CompilerPassInterface
 {
-    private const PREFIX_SERVICE_ALIAS = 'pccom.messenger_bundle.mapping_registry';
-    private const INTERFACES = [
+    private const string PREFIX_SERVICE_ALIAS = 'pccom.messenger_bundle.mapping_registry';
+    private const array INTERFACES = [
         'simple_message' => SimpleMessage::class,
         'command' => Command::class,
         'query' => Query::class,
@@ -34,7 +34,7 @@ final class MappingRegistryCompilerPass implements CompilerPassInterface
         foreach (self::INTERFACES as $name => $interface) {
             $alias = $this->aliasFromTypeMessage($name);
             $definition = $this->messageMappingRegistryDefinition($interface, $files);
-            
+
             $container->addDefinitions([
                 $alias => $definition,
             ]);
@@ -53,7 +53,7 @@ final class MappingRegistryCompilerPass implements CompilerPassInterface
             while (false !== ($filename = \readdir($dh))) {
                 $isDirectory = \is_dir($path . $filename);
 
-                if (true === $isDirectory && false === \in_array($filename, ['.', '..'])) {
+                if (true === $isDirectory && false === \in_array($filename, ['.', '..'], true)) {
                     $files = \array_merge(
                         $files,
                         $this->listDirectory($path . $filename . '/'),
@@ -65,11 +65,11 @@ final class MappingRegistryCompilerPass implements CompilerPassInterface
                 if (false !== \is_dir($path . $filename)) {
                     continue;
                 }
-    
+
                 if (0 === \preg_match("/^.*\.(php)$/", $filename)) {
                     continue;
                 }
-                
+
                 $files[] = $path . $filename;
             }
 

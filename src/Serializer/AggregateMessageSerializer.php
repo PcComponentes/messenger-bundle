@@ -17,7 +17,7 @@ use Throwable;
 
 final class AggregateMessageSerializer extends DomainSerializer
 {
-    private const AGGREGATE_VERSION = 0;
+    private const int AGGREGATE_VERSION = 0;
 
     public function __construct(
         Tracker $tracker,
@@ -56,15 +56,10 @@ final class AggregateMessageSerializer extends DomainSerializer
     public function encode(Envelope $envelope): array
     {
         return [
-            'body' => $this->serializer->serialize(
+            'body' => (string) $this->serializer->serialize(
                 $envelope->getMessage(),
             ),
-            'headers' => [
-                'Content-Type' => 'application/json',
-                'x-correlation-id' => $this->tracker()->correlationId(),
-                'x-reply-to' => $this->tracker()->replyTo(),
-                'x-retry-count' => $this->extractEnvelopeRetryCount($envelope),
-            ],
+            'headers' => $this->encodeHeaders($envelope),
         ];
     }
 

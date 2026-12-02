@@ -10,7 +10,7 @@ use Symfony\Component\Messenger\Middleware\StackInterface;
 
 final class ApmMessengerMiddleware implements MiddlewareInterface
 {
-    private const ELASTIC_APM_MESSAGE_TYPE = 'message';
+    private const string ELASTIC_APM_MESSAGE_TYPE = 'message';
 
     private array $mainDistributedTracingHeaders = [];
 
@@ -30,6 +30,7 @@ final class ApmMessengerMiddleware implements MiddlewareInterface
             $envelope = $stack->next()->handle($envelope, $stack);
         } catch (\Throwable $exception) {
             $this->addTransactionError($transaction, $exception);
+
             throw $exception;
         } finally {
             $transaction->end();
@@ -44,9 +45,10 @@ final class ApmMessengerMiddleware implements MiddlewareInterface
 
         $parentDistributedTracingHeaders = [];
         $currentTransaction->injectDistributedTracingHeaders(
+            // phpcs:ignore SlevomatCodingStandard.PHP.DisallowReference -- The agent populates this array through the callback.
             static function (string $headerName, string $headerValue) use (&$parentDistributedTracingHeaders): void {
                 $parentDistributedTracingHeaders[$headerName] = $headerValue;
-            }
+            },
         );
 
         $this->mainDistributedTracingHeaders = \array_merge(
@@ -67,7 +69,7 @@ final class ApmMessengerMiddleware implements MiddlewareInterface
 
     private static function addTransactionError(
         \Elastic\Apm\TransactionInterface $transaction,
-        \Throwable $exception
+        \Throwable $exception,
     ): void {
         $error = new \Elastic\Apm\CustomErrorData();
         $error->message = $exception->getMessage();

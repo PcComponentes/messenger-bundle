@@ -22,6 +22,20 @@ abstract class DomainSerializer implements SerializerInterface
         return $this->tracker;
     }
 
+    /** @return array<string, string> */
+    protected function encodeHeaders(Envelope $envelope): array
+    {
+        return \array_filter(
+            [
+                'Content-Type' => 'application/json',
+                'x-correlation-id' => $this->tracker()->correlationId(),
+                'x-reply-to' => $this->tracker()->replyTo(),
+                'x-retry-count' => (string) $this->extractEnvelopeRetryCount($envelope),
+            ],
+            static fn (?string $value): bool => null !== $value,
+        );
+    }
+
     protected function obtainDomainTrace(Message $message, array $encodedEnvelope): void
     {
         $this->tracker->assignCorrelationId(
@@ -43,31 +57,21 @@ abstract class DomainSerializer implements SerializerInterface
 
     protected function extractHeaderRetryCount(array $encodedEnvelope): int
     {
-        if (false === \array_key_exists('x-retry-count', $encodedEnvelope['headers'])) {
-            return 0;
-        }
-
-        return (int) $encodedEnvelope['headers']['x-retry-count'];
+        return (int) ($encodedEnvelope['headers']['x-retry-count'] ?? 0);
     }
 
     protected function buildRetryCountFromDeathHeader(array $encodedEnvelope): int
     {
-        if (false === \array_key_exists('x-death', $encodedEnvelope['headers'])) {
-            return 0;
-        }
+        $deaths = $encodedEnvelope['headers']['x-death'] ?? [];
 
-        if (false === \is_array($encodedEnvelope['headers']['x-death'])) {
-            return 0;
-        }
-
-        if (0 === \count($encodedEnvelope['headers']['x-death'])) {
+        if (false === \is_array($deaths)) {
             return 0;
         }
 
         $retryCount = 0;
 
-        foreach ($encodedEnvelope['headers']['x-death'] as $death) {
-            if (false === \array_key_exists('count', $death)) {
+        foreach ($deaths as $death) {
+            if (false === \is_array($death) || false === \array_key_exists('count', $death)) {
                 continue;
             }
 
@@ -86,11 +90,10 @@ abstract class DomainSerializer implements SerializerInterface
 
     private function getCorrelationId(array $encodedEnvelope): string
     {
-        if (false !== \array_key_exists('x-correlation-id', $encodedEnvelope['headers'])
-            && true === \is_string($encodedEnvelope['headers']['x-correlation-id'])
-            && true === RamseyUuid::isValid($encodedEnvelope['headers']['x-correlation-id'])
-        ) {
-            return $encodedEnvelope['headers']['x-correlation-id'];
+        $correlationId = $encodedEnvelope['headers']['x-correlation-id'] ?? null;
+
+        if (true === \is_string($correlationId) && true === RamseyUuid::isValid($correlationId)) {
+            return $correlationId;
         }
 
         return Uuid::v4()->value();
@@ -98,10 +101,6 @@ abstract class DomainSerializer implements SerializerInterface
 
     private function getReplyTo(array $encodedEnvelope): ?string
     {
-        if (false === \array_key_exists('x-reply-to', $encodedEnvelope['headers'])) {
-            return null;
-        }
-
-        return $encodedEnvelope['headers']['x-reply-to'];
+        return $encodedEnvelope['headers']['x-reply-to'] ?? null;
     }
 }

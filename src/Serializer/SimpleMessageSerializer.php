@@ -50,15 +50,10 @@ final class SimpleMessageSerializer extends DomainSerializer
     public function encode(Envelope $envelope): array
     {
         return [
-            'body' => $this->serializer->serialize(
+            'body' => (string) $this->serializer->serialize(
                 $envelope->getMessage(),
             ),
-            'headers' => [
-                'Content-Type' => 'application/json',
-                'x-correlation-id' => $this->tracker()->correlationId(),
-                'x-reply-to' => $this->tracker()->replyTo(),
-                'x-retry-count' => $this->extractEnvelopeRetryCount($envelope),
-            ],
+            'headers' => $this->encodeHeaders($envelope),
         ];
     }
 

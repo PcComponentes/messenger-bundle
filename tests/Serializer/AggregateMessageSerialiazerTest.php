@@ -10,6 +10,7 @@ use PcComponentes\Ddd\Util\Message\Serialization\MessageMappingRegistry;
 use PcComponentes\DddLogging\DomainTrace\Tracker;
 use PcComponentes\SymfonyMessengerBundle\Serializer\AggregateMessageSerializer;
 use PcComponentes\SymfonyMessengerBundle\Tests\Mock\EventMock;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Ramsey\Uuid\Uuid as RamseyUuid;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
@@ -38,10 +39,8 @@ final class AggregateMessageSerialiazerTest extends TestCase
         parent::setUp();
     }
 
-    /**
-     * @test
-     */
-    public function given_valid_correlation_id_in_encoded_envelope_then_is_used()
+    #[Test]
+    public function given_valid_correlation_id_in_encoded_envelope_then_is_used(): void
     {
         $messageId = Uuid::v4();
         $aggregateId = Uuid::v4();
@@ -56,10 +55,8 @@ final class AggregateMessageSerialiazerTest extends TestCase
         $this->assertNull($this->tracker->replyTo($messageId));
     }
 
-    /**
-     * @test
-     */
-    public function given_no_correlation_id_key_in_encoded_envelope_then_new_one_is_generated()
+    #[Test]
+    public function given_no_correlation_id_key_in_encoded_envelope_then_new_one_is_generated(): void
     {
         $messageId = Uuid::v4();
         $aggregateId = Uuid::v4();
@@ -73,10 +70,8 @@ final class AggregateMessageSerialiazerTest extends TestCase
         $this->assertNull($this->tracker->replyTo($messageId));
     }
 
-    /**
-     * @test
-     */
-    public function given_null_correlation_id_in_encoded_envelope_then_new_one_is_generated()
+    #[Test]
+    public function given_null_correlation_id_in_encoded_envelope_then_new_one_is_generated(): void
     {
         $messageId = Uuid::v4();
         $aggregateId = Uuid::v4();
@@ -90,10 +85,8 @@ final class AggregateMessageSerialiazerTest extends TestCase
         $this->assertNull($this->tracker->replyTo($messageId));
     }
 
-    /**
-     * @test
-     */
-    public function given_invalid_correlation_id_in_encoded_envelope_then_new_one_is_generated()
+    #[Test]
+    public function given_invalid_correlation_id_in_encoded_envelope_then_new_one_is_generated(): void
     {
         $messageId = Uuid::v4();
         $aggregateId = Uuid::v4();
@@ -107,10 +100,8 @@ final class AggregateMessageSerialiazerTest extends TestCase
         $this->assertNull($this->tracker->replyTo($messageId));
     }
 
-    /**
-     * @test
-     */
-    public function given_pristine_message_then_reply_count_is_zero()
+    #[Test]
+    public function given_pristine_message_then_reply_count_is_zero(): void
     {
         $messageId = Uuid::v4();
         $aggregateId = Uuid::v4();
@@ -125,10 +116,8 @@ final class AggregateMessageSerialiazerTest extends TestCase
         $this->assertEquals(0, $retryCount);
     }
 
-    /**
-     * @test
-     */
-    public function given_retried_message_using_messenger_retry_logic_then_reply_count_is_expected_one()
+    #[Test]
+    public function given_retried_message_using_messenger_retry_logic_then_reply_count_is_expected_one(): void
     {
         $expectedRetries = 3;
         $messageId = Uuid::v4();
@@ -144,10 +133,8 @@ final class AggregateMessageSerialiazerTest extends TestCase
         $this->assertEquals($expectedRetries, $retryCount);
     }
 
-    /**
-     * @test
-     */
-    public function given_retried_message_using_rabbitmq_dead_letter_retry_logic_then_reply_count_is_the_expected_one()
+    #[Test]
+    public function given_retried_message_using_rabbitmq_dead_letter_retry_logic_then_reply_count_is_the_expected_one(): void
     {
         $letterRetries = 2;
         $expectedRetries = 2 * $letterRetries;
@@ -185,10 +172,8 @@ final class AggregateMessageSerialiazerTest extends TestCase
         $this->assertEquals($expectedRetries, $retryCount);
     }
 
-    /**
-     * @test
-     */
-    public function given_retried_message_using_rabbitmq_dead_letter_retry_logic_and_messenger_one_then_reply_count_is_the_highest_one()
+    #[Test]
+    public function given_retried_message_using_rabbitmq_dead_letter_retry_logic_and_messenger_one_then_reply_count_is_the_highest_one(): void
     {
         $expectedRetries = 5;
         $highestRetries = 2 * $expectedRetries;
